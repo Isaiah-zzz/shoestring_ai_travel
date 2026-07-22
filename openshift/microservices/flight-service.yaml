@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: shoestring-flight-service
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate 
+  selector:
+    matchLabels:
+      app: shoestring-flight-service
+  template:
+    metadata:
+      labels:
+        app: shoestring-flight-service
+    spec:
+      containers:
+        - name: flight-service
+          image: Isaiahzzz/shoestring-flight-service:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: backend-secrets 
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "50m"
+            limits:
+              memory: "128Mi"
+              cpu: "100m"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: flight-service 
+spec:
+  selector:
+    app: shoestring-flight-service
+  ports:
+    - protocol: TCP
+      port: 8000 
+      targetPort: 8000 

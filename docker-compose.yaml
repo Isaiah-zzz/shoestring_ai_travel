@@ -1,0 +1,92 @@
+version: '3.8'
+
+services: 
+  client:
+    build:
+      context: ./client
+      args:
+        VITE_API_URL: "http://localhost:5001" 
+    container_name: shoestring-frontend
+    ports:
+      - "3000:8080"
+    depends_on:
+      - server
+    networks:
+      - shoestring-network
+
+  server:
+    build:
+      context: ./server
+    container_name: shoestring-orchestrator
+    ports:
+      - "5001:8000" 
+    env_file:
+      - ./server/.env
+    environment:
+      - RUNNING_IN_DOCKER=true
+    volumes:
+      - ./server/output:/app/output 
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    depends_on:
+      - flight-service
+      - hotel-service
+      - activity-service
+      - geocoding-service
+      - event-service
+    networks:
+      - shoestring-network
+    restart: always
+
+  flight-service:
+    build:
+      context: ./server/services/flight-service
+    container_name: shoestring-flight-service
+    env_file:
+      - ./server/.env 
+    networks:
+      - shoestring-network
+    restart: always
+
+  hotel-service:
+    build:
+      context: ./server/services/hotel-service
+    container_name: shoestring-hotel-service
+    env_file:
+      - ./server/.env 
+    networks:
+      - shoestring-network
+    restart: always
+
+  activity-service:
+    build:
+      context: ./server/services/activity-service
+    container_name: shoestring-activity-service
+    env_file:
+      - ./server/.env 
+    networks:
+      - shoestring-network
+    restart: always
+
+  geocoding-service:
+    build:
+      context: ./server/services/geocoding-service
+    container_name: shoestring-geocoding-service
+    networks:
+      - shoestring-network
+    restart: always
+
+  event-service:
+    build:
+      context: ./server/services/event-service
+    container_name: shoestring-event-service
+    env_file:
+      - ./server/.env 
+    networks:
+      - shoestring-network
+    restart: always
+
+networks:
+  shoestring-network:
+    driver: bridge
